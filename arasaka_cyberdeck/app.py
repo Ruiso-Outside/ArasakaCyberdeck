@@ -1,5 +1,5 @@
 """
-Estalo: janela: barra de busca flutuante (abre e fecha pelo atalho de teclado).
+Lançador: janela: barra de busca flutuante (abre e fecha pelo atalho de teclado).
 
 Cada vez que o atalho e apertado, um processo novo abre. Se ja houver um aberto, ele recebe "toggle" pelo
 socket local e fecha; o novo sai na hora. Assim a janela sempre ganha o foco (inclusive no Wayland).
@@ -10,7 +10,7 @@ import os
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QFileInfo, QRectF, QSize, QTimer, Qt
+from PySide6.QtCore import QEvent, QFileInfo, QPointF, QRectF, QSize, QTimer, Qt
 from PySide6.QtGui import QGuiApplication, QIcon, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QShortcut
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import (QApplication, QFileIconProvider, QHBoxLayout, QLabel, QLineEdit, QListWidget,
@@ -18,14 +18,14 @@ from PySide6.QtWidgets import (QApplication, QFileIconProvider, QHBoxLayout, QLa
 
 from . import core
 from .core import APP_NAME, VERSION, Item
-from .kit import ACCENT, BG1, FG, LINE, MUTED, fade, font, glow, load_fonts, logo_pixmap, qss, ripple, stylesheet
+from .kit import ACCENT, ACCENT_HI, BG1, FG, LINE, MUTED, fade, font, load_fonts, logo_pixmap, qss, stylesheet
 
 SOCK = f"arasaka-cyberdeck-{os.getuid() if hasattr(os, 'getuid') else 'u'}"
 KIND_TXT = {"APP": "App", "JOGO": "Jogo", "VM": "VM", "MODULO": "Módulo", "PASTA": "Pasta", "ACAO": "Ação", "CALC": "Cálculo"}
 
 QSS = qss("""
 QWidget#deck { background: transparent; }
-QLineEdit#q { background: transparent; border: none; color: #fbf1df; font-size: 25px; padding: 6px 4px; selection-background-color: @accent; }
+QLineEdit#q { background: transparent; border: none; color: #f1f1f6; font-size: 25px; padding: 6px 4px; selection-background-color: @accent; }
 QListWidget#res { background: transparent; border: none; border-radius: 0; padding: 0; }
 QListWidget#res::item { border: none; padding: 0; margin: 0; }
 QListWidget#res::item:selected { background: transparent; }
@@ -50,11 +50,11 @@ class Row(QWidget):
         if self.sel:
             p.setPen(Qt.NoPen)
             p.setBrush(fade(ACCENT, .18))
-            p.drawRoundedRect(QRectF(0, 2, w, h - 4), 14, 14)
+            p.drawRoundedRect(QRectF(0, 2, w, h - 4), 6, 6)
         if self.pm:
             p.drawPixmap(16, (h - 30) // 2, self.pm)
         else:
-            p.setPen(QPen(ACCENT, 1.4))
+            p.setPen(QPen(ACCENT_HI, 1.4))
             p.setBrush(Qt.NoBrush)
             p.drawEllipse(QRectF(17, (h - 28) / 2, 28, 28))
         p.setFont(font("ui", 18, bold=self.sel))
@@ -64,7 +64,7 @@ class Row(QWidget):
         p.setPen(MUTED)
         p.drawText(QRectF(60, 28, w - 220, 18), Qt.AlignLeft | Qt.AlignVCenter, self.it.subtitle)
         p.setFont(font("ui", 14))
-        p.setPen(ACCENT if self.sel else MUTED)
+        p.setPen(ACCENT_HI if self.sel else MUTED)
         p.drawText(QRectF(w - 150, 0, 92, h), Qt.AlignRight | Qt.AlignVCenter, KIND_TXT.get(self.it.kind, self.it.kind))
         if self.n <= 9:
             p.setPen(MUTED)
@@ -122,7 +122,7 @@ class Deck(QWidget):
         self.list.itemClicked.connect(lambda it: self.activate(self.list.row(it)))
         lay.addWidget(self.list)
         self.hint = QLabel()
-        self.hint.setStyleSheet("color: #96b1b1; font-size: 14px;")
+        self.hint.setStyleSheet("color: #818298; font-size: 14px;")
         lay.addWidget(self.hint)
         self.results: list[Item] = []
         self.sel = 0
@@ -131,20 +131,16 @@ class Deck(QWidget):
         QShortcut(QKeySequence("Esc"), self, activated=self.close)
         self.update_results("")
 
-    # -------------------------------------------------------- desenho (painel de agua com o brilho da lanterna)
+    # -------------------------------------------------------- desenho (painel liso, com uma linha sob a busca)
     def paintEvent(self, _e):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         r = QRectF(self.rect()).adjusted(.5, .5, -.5, -.5)
         shape = QPainterPath()
-        shape.addRoundedRect(r, 26, 26)
+        shape.addRoundedRect(r, 10, 10)
         p.fillPath(shape, fade(BG1, .98))
-        p.save()
-        p.setClipPath(shape)
-        glow(p, 38, 34, 170, ACCENT, .34)
-        ripple(p, 22, r.width() - 22, 68, ACCENT, .7)
-        p.restore()
         p.setPen(QPen(LINE, 1))
+        p.drawLine(QPointF(1, 68), QPointF(r.width(), 68))
         p.drawPath(shape)
 
     def eventFilter(self, obj, ev):
@@ -180,7 +176,7 @@ class Deck(QWidget):
         n = len(self.results)
         self.list.setFixedHeight(max(n, 1) * 54 if n else 0)
         if not text.strip():
-            self.hint.setText("Mais usados" if n else f"Estalo {VERSION}  ·  digite para buscar  ·  Esc fecha")
+            self.hint.setText("Mais usados" if n else f"Lançador {VERSION}  ·  digite para buscar  ·  Esc fecha")
         elif not n:
             self.hint.setText("Nada encontrado")
         else:

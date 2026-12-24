@@ -1,4 +1,4 @@
-# Estalo
+# Lançador
 
 Lançador rápido para **Zorin OS e Ubuntu**. Aperte **Ctrl+Alt+Espaço**, digite
 umas letras e aperte Enter.
@@ -9,13 +9,13 @@ umas letras e aperte Enter.
 |---|---|
 | **Apps** | Os mesmos do menu do sistema, inclusive Flatpak e Snap |
 | **Jogos** | Os jogos instalados na Steam (também os da biblioteca em outro disco) |
-| **VMs** | As máquinas virtuais da **Miragem**: Enter liga a VM direto |
+| **VMs** | As máquinas virtuais do **Máquinas virtuais**: Enter liga a VM direto |
 | **Módulos** | Os módulos instalados na **Central**: abre a Central já no módulo |
 | **Pastas** | Pasta pessoal, Documentos, Downloads, Imagens... |
 | **Ações** | Bloquear a tela, suspender, encerrar a sessão, reiniciar e desligar (esses dois perguntam antes) |
 | **Contas** | Digite `2+3*4` ou `1250*0,15`: o resultado aparece e Enter copia |
 
-A busca entende o começo das palavras (`blackw`), as iniciais (`ad` → Grimório), palavras-chave do
+A busca entende o começo das palavras (`blackw`), as iniciais (`ad` → Código), palavras-chave do
 app (`navegador` → Firefox) e letras puladas (`ffox` → Firefox). O que você abre mais vai subindo na lista, e
 com a busca vazia aparecem os mais usados.
 
@@ -29,7 +29,7 @@ com a busca vazia aparecem os mais usados.
 | **Ctrl+1 … Ctrl+9** | Abre direto o item daquela posição |
 | **Esc** ou clicar fora | Fecha |
 
-Para trocar o atalho: Configurações > Teclado > Atalhos personalizados > Estalo (ou instale
+Para trocar o atalho: Configurações > Teclado > Atalhos personalizados > Lançador (ou instale
 com `./install.sh --atalho='<Super>space'`).
 
 ## Instalar
@@ -49,6 +49,6 @@ Para remover: `powershell -ExecutionPolicy Bypass -File uninstall.ps1` (os seus 
 
 ## Privacidade
 
-Nada sai do PC: a busca é local e o Estalo só guarda quantas vezes você abriu cada item
+Nada sai do PC: a busca é local e o Lançador só guarda quantas vezes você abriu cada item
 (`~/.config/arasaka-cyberdeck/usage.json`), para ordenar os resultados.
 

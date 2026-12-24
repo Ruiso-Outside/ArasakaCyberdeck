@@ -1,1 +1,1 @@
-"""Estalo: lançador rápido (apps, jogos, VMs, módulos da Central, pastas e ações)."""
+"""Lançador: lançador rápido (apps, jogos, VMs, módulos da Central, pastas e ações)."""

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-#   Estalo: instalador (Zorin OS / Ubuntu / Debian)
+#   Lançador: instalador (Zorin OS / Ubuntu / Debian)
 #   Lancador rapido: apps, jogos, VMs, modulos da Central, pastas e acoes
 #
 #   Uso:  ./install.sh [opcoes]        (NAO rode com sudo)
@@ -27,7 +27,7 @@ for a in "$@"; do
   esac
 done
 
-R=$'\e[38;2;255;224;122m'; RH=$'\e[38;2;255;143;122m'; W=$'\e[38;2;251;241;223m'; G=$'\e[38;2;150;177;177m'; B=$'\e[1m'; N=$'\e[0m'
+R=$'\e[38;2;163;166;255m'; RH=$'\e[38;2;255;122;122m'; W=$'\e[38;2;241;241;246m'; G=$'\e[38;2;129;130;152m'; B=$'\e[1m'; N=$'\e[0m'
 STEP=0
 step() { STEP=$((STEP + 1)); printf '\n%s%s[%02d]%s %s%s%s\n' "$R" "$B" "$STEP" "$N" "$W$B" "$*" "$N"; }
 ok()   { printf '     %s■%s %s\n' "$R" "$N" "$*"; }
@@ -35,7 +35,7 @@ info() { printf '     %s›%s %s\n' "$R" "$N" "$*"; }
 warn() { printf '     %s!! %s%s\n' "$RH" "$*" "$N"; }
 die()  { printf '\n%s!! %s%s\n' "$RH" "$*" "$N"; exit 1; }
 
-printf '\n%s%s   Estalo%s\n' "$R" "$B" "$N"
+printf '\n%s%s   Lançador%s\n' "$R" "$B" "$N"
 printf '   %sLancador rapido%s\n' "$G" "$N"
 
 [ "$EUID" -eq 0 ] && die "Rode como seu usuario normal (sem sudo): ./install.sh"
@@ -76,7 +76,7 @@ cp -r "$DIR/arasaka_cyberdeck" "$DATA/app/"
 find "$DATA/app" -name '__pycache__' -prune -exec rm -rf {} +
 cat > "$BIN/$APP_ID" <<EOS
 #!/bin/sh
-# Estalo launcher
+# Lançador launcher
 export PYTHONPATH="$DATA/app\${PYTHONPATH:+:\$PYTHONPATH}"
 exec "$DATA/venv/bin/python" -m arasaka_cyberdeck "\$@"
 EOS
@@ -94,7 +94,7 @@ done
 cat > "$APPS/$APP_ID.desktop" <<EOS
 [Desktop Entry]
 Type=Application
-Name=Estalo
+Name=Lançador
 GenericName=Lancador
 Comment=Abra apps, jogos, VMs e modulos da Central pelo teclado
 Exec="$BIN/$APP_ID" --toggle
@@ -106,7 +106,7 @@ StartupWMClass=$APP_ID
 EOS
 update-desktop-database -q "$APPS" 2>/dev/null
 gtk-update-icon-cache -q -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor" 2>/dev/null
-ok "atalho no menu: Estalo"
+ok "atalho no menu: Lançador"
 
 if [ "$DO_KEY" -eq 1 ] && command -v gsettings >/dev/null && gsettings list-schemas | grep -qx org.gnome.settings-daemon.plugins.media-keys; then
   step "Atalho de teclado"
@@ -117,11 +117,11 @@ if [ "$DO_KEY" -eq 1 ] && command -v gsettings >/dev/null && gsettings list-sche
     if [[ "$CUR" == "@as []" || "$CUR" == "[]" ]]; then NEW="['$KP']"; else NEW="${CUR%]}, '$KP']"; fi
     gsettings set $SCHEMA custom-keybindings "$NEW"
   fi
-  gsettings set $SCHEMA.custom-keybinding:$KP name 'Estalo'
+  gsettings set $SCHEMA.custom-keybinding:$KP name 'Lançador'
   gsettings set $SCHEMA.custom-keybinding:$KP command "$BIN/$APP_ID --toggle"
   gsettings set $SCHEMA.custom-keybinding:$KP binding "$KEY"
   ok "atalho: $KEY (troque em Configuracoes > Teclado > Atalhos personalizados)"
 fi
 
 printf '\n%s%s ■ Pronto%s\n' "$R" "$B" "$N"
-printf '   %sAperte %s (ou abra "Estalo" no menu).%s\n\n' "$W" "$KEY" "$N"
+printf '   %sAperte %s (ou abra "Lançador" no menu).%s\n\n' "$W" "$KEY" "$N"

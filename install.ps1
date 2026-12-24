@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#   Estalo: instalador Windows
+#   Lançador: instalador Windows
 #   Uso:  clique duas vezes em install.bat
 #         (ou: powershell -ExecutionPolicy Bypass -File install.ps1)
 # ============================================================
@@ -15,7 +15,7 @@ function Warn($t) { Write-Host "     !! $t" -ForegroundColor Yellow }
 $script:n = 1
 
 Write-Host ""
-Write-Host "   Estalo" -ForegroundColor Cyan
+Write-Host "   Lançador" -ForegroundColor Cyan
 Write-Host "   Lancador rapido" -ForegroundColor DarkGray
 
 if (-not (Test-Path (Join-Path $Dir 'arasaka_cyberdeck\app.py'))) { throw "Arquivos do app nao encontrados em $Dir" }
@@ -79,8 +79,8 @@ if (-not ($up -split ';' | Where-Object { $_ -eq $Bin })) {
 
 # atalhos
 $ws = New-Object -ComObject WScript.Shell
-$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Estalo.lnk'
-$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Estalo.lnk'
+$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Lançador (Central).lnk'
+$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Lançador (Central).lnk'
 foreach ($d in @('Programs', 'Desktop')) {   # o atalho de antes do nome novo
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path ([Environment]::GetFolderPath($d)) 'Arasaka Cyberdeck.lnk')
 }
@@ -90,7 +90,7 @@ foreach ($lnk in @($menu, $desk)) {
     $s.Arguments = "`"$launch`""
     $s.WorkingDirectory = $env:USERPROFILE
     if (Test-Path $ico) { $s.IconLocation = $ico }
-    $s.Description = 'Estalo - Lancador rapido'
+    $s.Description = 'Lançador - Lancador rapido'
     $s.Save()
 }
 Ok "atalhos no Menu Iniciar e na Area de Trabalho"
@@ -100,9 +100,9 @@ $s = $ws.CreateShortcut($menu)
 $s.Arguments = "`"$launch`" --toggle"
 $s.Hotkey = 'CTRL+ALT+SPACE'
 $s.Save()
-Ok "Ctrl+Alt+Espaco abre e fecha o Estalo"
+Ok "Ctrl+Alt+Espaco abre e fecha o Lançador"
 
 Write-Host ""
 Write-Host " ■ Pronto" -ForegroundColor Cyan
-Write-Host "   Abra 'Estalo' no Menu Iniciar."
+Write-Host "   Abra 'Lançador' no Menu Iniciar."
 Write-Host ""

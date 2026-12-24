@@ -1,5 +1,5 @@
 """
-Estalo: nucleo: o que da para abrir (apps, jogos, VMs, modulos, pastas, acoes) e a busca.
+Lançador: nucleo: o que da para abrir (apps, jogos, VMs, modulos, pastas, acoes) e a busca.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 APP_ID = "arasaka-cyberdeck"
-APP_NAME = "Estalo"
+APP_NAME = "Lançador"
 VERSION = "1.1.0"
 
 HOME = Path.home()
