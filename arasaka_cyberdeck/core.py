@@ -1,5 +1,5 @@
 """
-ARASAKA CYBERDECK // nucleo: o que da para abrir (apps, jogos, VMs, modulos, pastas, acoes) e a busca.
+Lançador: nucleo: o que da para abrir (apps, jogos, VMs, modulos, pastas, acoes) e a busca.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 APP_ID = "arasaka-cyberdeck"
-APP_NAME = "ARASAKA CYBERDECK"
+APP_NAME = "Lançador"
 VERSION = "1.1.0"
 
 HOME = Path.home()
@@ -66,6 +66,7 @@ def norm(s: str) -> str:
 # ================================================================ Windows: Menu Iniciar, apps da Loja e acoes
 WIN = sys.platform == "win32"
 SKIP_LNK = re.compile(r"uninstall|desinstal|readme|leia-me|help|ajuda|manual|license|licen[cç]a|website|site da web", re.I)
+SUSPEND = "@suspend"       # pelo rundll32 o Windows ignora o pedido de suspender e hiberna
 STARTFILE = "@startfile"   # run = [STARTFILE, arquivo, argumentos...]: abre pelo Windows (atalhos .lnk)
 
 
@@ -168,23 +169,24 @@ def windows_actions() -> list[Item]:
         Item("act:lock", "Bloquear a tela", "ACAO", "Pede a senha para voltar", "system-lock-screen",
              ["rundll32.exe", "user32.dll,LockWorkStation"], words="bloquear lock trancar"),
         Item("act:suspend", "Suspender", "ACAO", "Dorme e volta de onde parou", "system-suspend",
-             ["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"], words="suspender dormir sleep"),
-        Item("act:logout", "Encerrar a sessão", "ACAO", "", "system-log-out", ["shutdown", "/l"], words="sair logout encerrar"),
+             [SUSPEND], words="suspender dormir sleep"),
+        Item("act:logout", "Encerrar a sessão", "ACAO", "", "system-log-out", ["shutdown", "/l"], words="sair logout encerrar",
+             confirm="Encerrar a sessão? O que não foi salvo nos programas abertos se perde."),
         Item("act:reboot", "Reiniciar o PC", "ACAO", "", "system-reboot", ["shutdown", "/r", "/t", "0"], words="reiniciar reboot restart",
              confirm="Reiniciar o computador?"),
         Item("act:poweroff", "Desligar o PC", "ACAO", "", "system-shutdown", ["shutdown", "/s", "/t", "0"], words="desligar shutdown",
              confirm="Desligar o computador?"),
         Item("act:settings", "Configurações do sistema", "ACAO", "", "preferences-system", url="ms-settings:",
-             words="configuracoes ajustes settings"),
+             words="configurações ajustes settings"),
     ]
 
 
 def central_launcher_windows() -> list[str] | None:
     """O atalho da Central no Menu Iniciar ou na Area de Trabalho (aberto com argumentos pelo os.startfile)."""
     for d in start_menu_dirs() + [HOME / "Desktop"]:
-        lnk = d / "Arasaka Central.lnk"
-        if lnk.is_file():
-            return [STARTFILE, str(lnk)]
+        for name in ("Central.lnk", "Arasaka Central.lnk"):   # o segundo e o atalho de antes do nome novo
+            if (d / name).is_file():
+                return [STARTFILE, str(d / name)]
     return None
 
 
@@ -288,7 +290,7 @@ def blackwall_vms() -> list[Item]:
     except Exception:
         pass
     out = []
-    exe = shutil.which("arasaka-blackwall") or str(HOME / ".local/bin/arasaka-blackwall")
+    exe = shutil.which("arasaka-blackwall") or str(DATA_HOME / "arasaka-blackwall/bin/arasaka-blackwall.cmd" if WIN else HOME / ".local/bin/arasaka-blackwall")
     for d in sorted(root.glob("*/vm.json")) if root.is_dir() else []:
         try:
             meta = json.loads(d.read_text(encoding="utf-8"))
@@ -296,7 +298,7 @@ def blackwall_vms() -> list[Item]:
             continue
         out.append(Item(key="vm:" + d.parent.name, title=meta.get("name") or d.parent.name, kind="VM",
                         subtitle=f"Máquina virtual · {meta.get('profile', '')}".strip(" ·"), icon="arasaka-blackwall",
-                        run=[exe, "--start", d.parent.name], words="vm maquina virtual ligar blackwall"))
+                        run=[exe, "--start", d.parent.name], words="vm máquina virtual ligar blackwall"))
     return out
 
 
@@ -326,8 +328,8 @@ def central_modules() -> list[Item]:
             continue
         icon = next((str(p) for p in (mf.parent / "icons").glob("*.png")), "") if (mf.parent / "icons").is_dir() else ""
         out.append(Item(key="mod:" + m.get("id", mf.parent.name), title=m.get("name", mf.parent.name), kind="MODULO",
-                        subtitle="Módulo da Arasaka Central", icon=icon, run=launcher + [f"--module={m.get('id', mf.parent.name)}"],
-                        words="central modulo " + (m.get("description") or "")))
+                        subtitle="Módulo da Central", icon=icon, run=launcher + [f"--module={m.get('id', mf.parent.name)}"],
+                        words="central módulo " + (m.get("description") or "")))
     return out
 
 
@@ -361,7 +363,7 @@ def actions() -> list[Item]:
              confirm="Reiniciar o computador?"),
         Item("act:poweroff", "Desligar o PC", "ACAO", "", "system-shutdown", ["gnome-session-quit", "--power-off"], words="desligar shutdown",
              confirm="Desligar o computador?"),
-        Item("act:settings", "Configurações do sistema", "ACAO", "", "preferences-system", ["gnome-control-center"], words="configuracoes ajustes settings"),
+        Item("act:settings", "Configurações do sistema", "ACAO", "", "preferences-system", ["gnome-control-center"], words="configurações ajustes settings"),
     ]
 
 
@@ -382,7 +384,7 @@ def calc(q: str) -> str | None:
             return n.value
         if isinstance(n, ast.BinOp) and type(n.op) in OPS:
             a, b = ev(n.left), ev(n.right)
-            if isinstance(n.op, ast.Pow) and abs(b) > 100:
+            if isinstance(n.op, ast.Pow) and (abs(b) > 100 or abs(a) > 1e15):   # numero enorme travaria a busca
                 raise ValueError
             return OPS[type(n.op)](a, b)
         if isinstance(n, ast.UnaryOp) and type(n.op) in OPS:
@@ -434,7 +436,9 @@ class Index:
         self.usage[key] = [c + 1, time.time()]
         try:
             CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-            self.usage_path.write_text(json.dumps(self.usage), encoding="utf-8")
+            tmp = self.usage_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self.usage), encoding="utf-8")
+            tmp.replace(self.usage_path)
         except OSError:
             pass
 
@@ -499,6 +503,10 @@ def launch(it: Item) -> str | None:
 def _launch_windows(it: Item) -> str | None:
     if it.url:
         os.startfile(it.url)                                  # noqa: S606 - atalho, pasta, endereco ou app da Loja
+    elif it.run and it.run[0] == SUSPEND:
+        import ctypes
+        import threading                                      # a chamada so volta quando o PC acorda
+        threading.Thread(target=lambda: ctypes.WinDLL("powrprof").SetSuspendState(0, 0, 0)).start()
     elif it.run and it.run[0] == STARTFILE:
         os.startfile(it.run[1], "open", subprocess.list2cmdline(it.run[2:]), str(HOME))  # noqa: S606
     elif it.run:

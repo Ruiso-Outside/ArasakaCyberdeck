@@ -1,4 +1,4 @@
-"""Busca e calculadora do Cyberdeck com atalhos de teste (.desktop no Linux, Menu Iniciar no Windows).
+"""Busca e calculadora do Lançador com atalhos de teste (.desktop no Linux, Menu Iniciar no Windows).
 python tests/test_search.py"""
 import json
 import os

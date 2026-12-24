@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#   ARASAKA CYBERDECK // instalador Windows
+#   Lançador: instalador Windows
 #   Uso:  clique duas vezes em install.bat
 #         (ou: powershell -ExecutionPolicy Bypass -File install.ps1)
 # ============================================================
@@ -9,13 +9,13 @@ $Dir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Data = Join-Path $env:LOCALAPPDATA $App
 $Bin  = Join-Path $Data 'bin'
 
-function Step($t) { Write-Host ""; Write-Host "[$script:n] $t" -ForegroundColor Red; $script:n++ }
+function Step($t) { Write-Host ""; Write-Host "[$script:n] $t" -ForegroundColor Cyan; $script:n++ }
 function Ok($t)   { Write-Host "     ■ $t" -ForegroundColor Gray }
 function Warn($t) { Write-Host "     !! $t" -ForegroundColor Yellow }
 $script:n = 1
 
 Write-Host ""
-Write-Host "   A R A S A K A   C Y B E R D E C K" -ForegroundColor Red
+Write-Host "   Lançador" -ForegroundColor Cyan
 Write-Host "   Lancador rapido" -ForegroundColor DarkGray
 
 if (-not (Test-Path (Join-Path $Dir 'arasaka_cyberdeck\app.py'))) { throw "Arquivos do app nao encontrados em $Dir" }
@@ -79,15 +79,18 @@ if (-not ($up -split ';' | Where-Object { $_ -eq $Bin })) {
 
 # atalhos
 $ws = New-Object -ComObject WScript.Shell
-$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Arasaka Cyberdeck.lnk'
-$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Arasaka Cyberdeck.lnk'
+$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Lançador (Central).lnk'
+$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Lançador (Central).lnk'
+foreach ($d in @('Programs', 'Desktop')) {   # o atalho de antes do nome novo
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path ([Environment]::GetFolderPath($d)) 'Arasaka Cyberdeck.lnk')
+}
 foreach ($lnk in @($menu, $desk)) {
     $s = $ws.CreateShortcut($lnk)
     $s.TargetPath = $pyw
     $s.Arguments = "`"$launch`""
     $s.WorkingDirectory = $env:USERPROFILE
     if (Test-Path $ico) { $s.IconLocation = $ico }
-    $s.Description = 'Arasaka Cyberdeck - Lancador rapido'
+    $s.Description = 'Lançador - Lancador rapido'
     $s.Save()
 }
 Ok "atalhos no Menu Iniciar e na Area de Trabalho"
@@ -97,9 +100,9 @@ $s = $ws.CreateShortcut($menu)
 $s.Arguments = "`"$launch`" --toggle"
 $s.Hotkey = 'CTRL+ALT+SPACE'
 $s.Save()
-Ok "Ctrl+Alt+Espaco abre e fecha o Cyberdeck"
+Ok "Ctrl+Alt+Espaco abre e fecha o Lançador"
 
 Write-Host ""
-Write-Host " ■ INSTALACAO CONCLUIDA" -ForegroundColor Red
-Write-Host "   Abra 'Arasaka Cyberdeck' no Menu Iniciar."
+Write-Host " ■ Pronto" -ForegroundColor Cyan
+Write-Host "   Abra 'Lançador' no Menu Iniciar."
 Write-Host ""
