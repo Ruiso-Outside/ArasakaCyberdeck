@@ -1,5 +1,5 @@
 """
-ARASAKA CYBERDECK // ponto de entrada.
+Estalo: ponto de entrada.
 
   arasaka-cyberdeck            abre a barra de busca (de novo: fecha)
   arasaka-cyberdeck --toggle   o mesmo (usado pelo atalho de teclado)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ARASAKA CYBERDECK // desinstalador (o historico de uso em ~/.config/arasaka-cyberdeck e mantido)
+# Estalo: desinstalador (o historico de uso em ~/.config/arasaka-cyberdeck e mantido)
 set -uo pipefail
 APP_ID=arasaka-cyberdeck
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_ID"
@@ -17,4 +17,4 @@ rm -f "$HOME/.local/bin/$APP_ID" "$APPS/$APP_ID.desktop" \
       "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Arasaka/scalable/apps/$APP_ID.svg"
 rm -rf "$DATA/app" "$DATA/venv"
 update-desktop-database -q "$APPS" 2>/dev/null
-echo "■ Arasaka Cyberdeck removido (o atalho de teclado tambem)."
+echo "■ Estalo removido (o atalho de teclado tambem)."
